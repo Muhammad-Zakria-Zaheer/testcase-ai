@@ -7,13 +7,31 @@ const openai = new OpenAI({
 export async function POST(req: Request) {
   const { feature } = await req.json()
 
-  const prompt = `
+ const prompt = `
 Act as a senior QA engineer.
-Generate structured test cases including:
-Scenarios, Steps, Expected Results, Priority, Positive, Negative, Edge cases.
+
+Return ONLY valid JSON in this format:
+
+{
+  "scenarios": ["..."],
+  "testCases": [
+    {
+      "id": "TC-01",
+      "scenario": "...",
+      "steps": "...",
+      "expected": "...",
+      "priority": "High"
+    }
+  ],
+  "positive": ["..."],
+  "negative": ["..."],
+  "edge": ["..."]
+}
 
 Feature: ${feature}
 `
+
+
 
   const response = await openai.chat.completions.create({
     model: "gpt-4o-mini",
@@ -22,7 +40,7 @@ Feature: ${feature}
     ]
   })
 
-  return Response.json({
-    output: response.choices[0].message.content
-  })
+ return Response.json({
+  output: JSON.parse(response.choices[0].message.content!)
+})
 }
